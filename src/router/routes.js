@@ -1,19 +1,16 @@
 // ========================================================
 //                        RUTAS
 // ========================================================
-// #region | IMPORTACIONES
 
 
-
-// #region | RUTAS
 export const routes = [
     // -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     //                             PUBLICAS
     // -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     {
         path: "#/home",
-        view: () => {return `<h1>Vista inicial<h1>`},
-        init: () => {return console.log("En vista #/home")}
+        view: () => { return `<h2>Vista inicial<h2>` },
+        init: () => { return console.log("En vista #/home") }
     }
 
 ];

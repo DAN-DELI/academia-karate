@@ -1,0 +1,312 @@
+/* --------------------------------------------------------------- */
+/* VARIABLES GLOBALES
+/* --------------------------------------------------------------- */
+:root {
+  --nav-bg: #0a0a0a;
+  --nav-text: #f5f5f5;
+  --nav-muted: #a1a1a1;
+  --nav-accent: #dc2626;
+  --nav-hover: rgba(255, 255, 255, 0.08);
+  --nav-width-collapsed: 60px;
+  --nav-width-expanded: 240px;
+  --nav-transition: 0.3s ease;
+  --mobile-header-height: 56px;
+}
+
+/* --------------------------------------------------------------- */
+/* RESET MINIMO
+/* --------------------------------------------------------------- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #ffffff;
+  color: #111111;
+}
+
+/* --------------------------------------------------------------- */
+/* MAIN CONTENT
+/* --------------------------------------------------------------- */
+#main-content {
+  min-height: 100vh;
+  transition: margin-left var(--nav-transition);
+}
+
+@media (min-width: 769px) {
+  #main-content {
+    margin-left: var(--nav-width-collapsed);
+  }
+}
+
+@media (max-width: 768px) {
+  #main-content {
+    margin-top: var(--mobile-header-height);
+    margin-left: 0;
+  }
+}
+
+/* --------------------------------------------------------------- */
+/* NAVBAR
+/* --------------------------------------------------------------- */
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  height: 100dvh;
+  width: var(--nav-width-collapsed);
+  background: var(--nav-bg);
+  color: var(--nav-text);
+  display: flex;
+  flex-direction: column;
+  z-index: 1000;
+  transition: width var(--nav-transition);
+  overflow: hidden;
+}
+
+.navbar.expanded {
+  width: var(--nav-width-expanded);
+}
+
+@media (max-width: 768px) {
+  .navbar {
+    width: 260px;
+    transform: translateX(-100%);
+    transition: transform var(--nav-transition);
+  }
+
+  .navbar.open {
+    transform: translateX(0);
+  }
+
+  .navbar.expanded {
+    width: 260px;
+  }
+}
+
+/* --------------------------------------------------------------- */
+/* HEADER DEL SIDEBAR
+/* --------------------------------------------------------------- */
+.navbar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--mobile-header-height);
+  padding: 0 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  flex-shrink: 0;
+}
+
+.navbar-brand {
+  font-weight: 700;
+  font-size: 1.1rem;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity var(--nav-transition);
+}
+
+.navbar.expanded .navbar-brand {
+  opacity: 1;
+}
+
+/* Toggle desktop */
+.navbar-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: none;
+  border: none;
+  color: var(--nav-text);
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+/* Boton cerrar mobile */
+.navbar-close {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: none;
+  border: none;
+  color: var(--nav-text);
+  cursor: pointer;
+  font-size: 1.25rem;
+}
+
+@media (max-width: 768px) {
+  .navbar-toggle {
+    display: none;
+  }
+
+  .navbar-close {
+    display: inline-flex;
+  }
+
+  .navbar-brand {
+    opacity: 1;
+  }
+}
+
+/* --------------------------------------------------------------- */
+/* ESTILOS DEL TOGGLE EN DESKTOP COLAPSADO
+/* CAMBIO: el toggle se ve como un nav-item mas
+/* --------------------------------------------------------------- */
+@media (min-width: 769px) {
+  .navbar:not(.expanded) .navbar-header {
+    justify-content: center;
+    padding: 0 0.5rem;
+  }
+
+  .navbar:not(.expanded) .navbar-brand {
+    display: none;
+  }
+
+  .navbar:not(.expanded) .navbar-toggle {
+    width: 100%;
+    height: auto;
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    color: var(--nav-muted);
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .navbar:not(.expanded) .navbar-toggle:hover {
+    background: var(--nav-hover);
+    color: var(--nav-text);
+  }
+}
+
+/* --------------------------------------------------------------- */
+/* NAVEGACION PRINCIPAL
+/* --------------------------------------------------------------- */
+.navbar-nav {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 0.5rem;
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* CAMBIO: por si acaso */
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  text-decoration: none;
+  color: var(--nav-muted);
+  transition: background 0.2s, color 0.2s;
+}
+
+.nav-item:hover {
+  background: var(--nav-hover);
+  color: var(--nav-text);
+}
+
+.nav-item i {
+  width: 24px;
+  text-align: center;
+  flex-shrink: 0;
+  font-size: 1.1rem;
+}
+
+/* CAMBIO: display:none en vez de opacity:0 */
+.nav-label {
+  /* display: none; */
+  white-space: nowrap;
+}
+
+.navbar.expanded .nav-label {
+  display: inline;
+}
+
+/* --------------------------------------------------------------- */
+/* FOOTER DEL SIDEBAR
+/* --------------------------------------------------------------- */
+.navbar-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem 0.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  flex-shrink: 0;
+}
+
+/* --------------------------------------------------------------- */
+/* BACKDROP MOBILE
+/* --------------------------------------------------------------- */
+.navbar-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--nav-transition), visibility var(--nav-transition);
+  z-index: 999;
+}
+
+.navbar-backdrop.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+@media (min-width: 769px) {
+  .navbar-backdrop {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------- */
+/* MOBILE HEADER
+/* --------------------------------------------------------------- */
+.navbar-mobile-header {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--mobile-header-height);
+  background: var(--nav-bg);
+  color: var(--nav-text);
+  align-items: center;
+  padding: 0 1rem;
+  z-index: 900;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.navbar-mobile-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: none;
+  border: none;
+  color: var(--nav-text);
+  cursor: pointer;
+  font-size: 1.1rem;
+  margin-right: 0.75rem;
+}
+
+.navbar-mobile-brand {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+@media (max-width: 768px) {
+  .navbar-mobile-header {
+    display: flex;
+  }
+}
