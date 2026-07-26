@@ -2,23 +2,24 @@
 //                        ROUTER
 // ========================================================
 
-// #region | IMPORTACIONES
+// --------------------------------------------------------------- 
+// IMPORTACIONES
+// --------------------------------------------------------------- 
+import { layouts } from "../layout/index.js";
 import { routes } from "./routes.js";
 
 
-// #region | FUNCIONES 
-
+// --------------------------------------------------------------- 
+// FUNCIONES
+// --------------------------------------------------------------- 
 
 /**
- * Extrae los parámetros dinámicos de una ruta basándose en un patrón.
+ * Extrae los parámetros dinámicos de una ruta según un patrón.
  * 
- * @param {string} routePath - El patrón de la ruta con segmentos dinámicos (ej: "/user/:id").
- * @param {string} path - La ruta actual del navegador (ej: "/user/123").
- * @returns {Object|null} Un objeto con los parámetros extraídos, o `null` si no coinciden.
- * 
- * @example
- * extractRouteParams("/user/:id", "/user/123"); // { id: "123" }
- * extractRouteParams("/user/:id", "/product/123"); // null
+ * @function extractRouteParams
+ * @param {string} routePath - Patrón de la ruta (ej: "/user/:id").
+ * @param {string} path - Ruta actual (ej: "/user/123").
+ * @returns {Object|null} Objeto con parámetros o null si no coincide.
  */
 const extractRouteParams = (routePath, path) => {
     const routeSegments = routePath.split('/');
@@ -44,14 +45,11 @@ const extractRouteParams = (routePath, path) => {
 
 
 /**
- * Busca la ruta que coincida con el path actual dentro del array de rutas definidas.
+ * Busca la configuración de la ruta que coincide con el hash actual.
  * 
- * @param {string} path - La ruta actual del hash (ej: "#/login" o "#/user/42").
- * @returns {Object} Un objeto con la propiedad `route` (la ruta encontrada o `null`) y `params` (los parámetros extraídos).
- * 
- * @example
- * findRoute("#/login"); // { route: { path: "/login", view: fn() }, params: {} }
- * findRoute("#/user/5"); // { route: { path: "/user/:id", view: fn() }, params: { id: "5" } }
+ * @function findRoute
+ * @param {string} path - Hash actual de la URL.
+ * @returns {Object} Objeto con la ruta encontrada y sus parámetros.
  */
 const findRoute = (path) => {
     for (const route of routes) {
@@ -65,25 +63,36 @@ const findRoute = (path) => {
 
 
 /**
- * Renderiza la vista correspondiente a la ruta actual del hash.
- * 
- * Si la ruta no existe, muestra un mensaje 404. Si existe, inyecta el HTML
- * generado por la vista en el contenedor `#app` y ejecuta el controlador
- * asociado (`init`) pasándole los parámetros dinámicos.
+ * Renderiza la vista de la ruta actual y los layouts necesarios.
  * 
  * @async
+ * @function render
  * @returns {Promise<void>}
  */
 const render = async () => {
     const path = window.location.hash || "#/home";
     const { route, params } = findRoute(path);
 
-    const container = document.querySelector("#app");
+    const app = document.querySelector("#app");
+    const mainContent = document.querySelector('#main-content');
+    const navbarSection = document.querySelector('#navbar-section');
+    const navbar = document.querySelector('#navbar');
+
+    if (!navbar) {
+        const layout = layouts.find(l => l.id == 'navbar')
+
+        // Renderizado de vista (Soporta asincronia)
+        const navbarView = layout.view();
+        navbarSection.innerHTML = navbarView instanceof Promise ? await navbarView : navbarView;
+
+        // Inicializacion del controlador
+        if (layout.init) layout.init();
+    };
 
     // 404 - Ruta no definida
     if (!route) {
-        container.innerHTML = `
-        <h1>404 - No se encontro la ruta<h1>`;
+        mainContent.innerHTML = `
+        <h2>404 - No se encontro la ruta<h2>`;
         return;
     }
 
@@ -93,17 +102,18 @@ const render = async () => {
 
     // Renderizado de vista (Soporta asincronia)
     const viewResult = route.view();
-    container.innerHTML = viewResult instanceof Promise ? await viewResult : viewResult;
+    mainContent.innerHTML = viewResult instanceof Promise ? await viewResult : viewResult;
 
     // Inicializacion del controlador
     if (route.init) route.init(params);
 };
 
 
+
 /**
- * Inicializa el router de la aplicación.
+ * Inicia el sistema de enrutamiento.
  * 
- * Ejecuta el primer renderizado basado en el hash actual.
+ * @function initRouter
  */
 export const initRouter = () => {
     render();
